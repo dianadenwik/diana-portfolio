@@ -1,6 +1,16 @@
-# My portfolio
-The is the a template repository for the HackYourFuture front-end track weekly assignments.
+# Diana Chukhrai — Portfolio
 
-## For trainees:
-1. Click on "Use this template" button and create a repository in your personal GitHub account.
-2. Update this README.md with your repository information and screenshots.
+My personal portfolio website built with React and TypeScript.
+
+## About
+This project was originally built with HTML and CSS in weeks 1-2 of HackYourFuture c55.
+This branch is a rebuild in React using Vite.
+
+## Tech Stack
+- React
+- TypeScript
+- Vite
+
+## Run locally
+npm install
+npm run dev
