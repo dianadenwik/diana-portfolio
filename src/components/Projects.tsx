@@ -1,4 +1,4 @@
-import ProjectCard from './ProjectCard.tsx';
+import ProjectCard from "./ProjectCard.tsx";
 
 interface Project {
   id: number;
@@ -10,22 +10,59 @@ interface Project {
 
 interface ProjectsProps {
   projects: Project[];
+  activeFilter: string | null;
+  onFilterChange: (tag: string | null) => void;
 }
 
-function Projects({ projects }: ProjectsProps) {
+function Projects({ projects, activeFilter, onFilterChange }: ProjectsProps) {
+  const allTags: string[] = [];
+  for (const project of projects) {
+    for (const tag of project.techStack) {
+      if (!allTags.includes(tag)) {
+        allTags.push(tag);
+      }
+    }
+  }
 
-  // якщо порожній масив → покажи "No projects yet."
-  if (projects.length === 0) return <p>No projects yet.</p>;
+  const filtered = [];
+  for (const project of projects) {
+    if (activeFilter === null) {
+      filtered.push(project);
+    } else if (project.techStack.includes(activeFilter)) {
+      filtered.push(project);
+    }
+  }
 
   return (
-    <section>
+    <section className="projects">
       <h2>Projects</h2>
+
+      <div className="filter-buttons">
+        <button
+          onClick={() => onFilterChange(null)}
+          className={activeFilter === null ? "filter-btn active" : "filter-btn"}
+        >
+          All
+        </button>
+
+        {allTags.map((tag) => (
+          <button
+            key={tag}
+            onClick={() => onFilterChange(tag)}
+            className={
+              activeFilter === tag ? "filter-btn active" : "filter-btn"
+            }
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 && <p>No projects match this filter.</p>}
+
       <ul>
-        {projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            {...project}
-          />
+        {filtered.map((project) => (
+          <ProjectCard key={project.id} {...project} />
         ))}
       </ul>
     </section>

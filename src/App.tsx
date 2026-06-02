@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Header from "./components/Header.tsx";
 import About from "./components/About.tsx";
 import Projects from "./components/Projects.tsx";
@@ -40,12 +41,17 @@ const projects: Project[] = [
 ];
 
 export default function App() {
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
   return (
     <>
       <Header />
       <main>
         <About />
-        <Projects projects={projects} />
+        <Projects
+          projects={projects}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+        />
         <Contact />
       </main>
       <Footer />

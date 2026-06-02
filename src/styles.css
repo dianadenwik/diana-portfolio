@@ -75,6 +75,7 @@ header h1 {
 header p {
   color: var(--color-text-light);
   font-size: 0.95rem;
+  text-align: center;
 }
 
 header img {
@@ -83,12 +84,12 @@ header img {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--color-accent);
+  margin-left: auto;
 }
 
 /* ── Dark mode button ── */
 .btn {
-  margin-left: auto;
-  padding: 0.5rem 1.2rem;
+  padding: 0.1rem 1rem;
   border: 2px solid var(--color-accent);
   border-radius: 2rem;
   background: transparent;
@@ -165,6 +166,36 @@ h2 {
   gap: 1rem;
 }
 
+/* ── Projects filter ── */
+.filter-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.filter-btn {
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 2rem;
+  background: transparent;
+  color: var(--color-accent);
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+.filter-btn.active {
+  background-color: var(--color-accent);
+  color: white;
+}
+
 /* ProjectCard */
 li {
   background-color: var(--color-card);
@@ -227,21 +258,27 @@ li a:hover {
   border: 1px solid var(--color-border);
 }
 
-#contact-form {
+.form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   margin-top: 1rem;
 }
 
-#contact-form label {
+.form div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form label {
   font-size: 0.9rem;
   font-weight: bold;
   color: var(--color-text);
 }
 
-#contact-form input,
-#contact-form textarea {
+.form input,
+.form textarea {
   padding: 0.7rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -252,27 +289,28 @@ li a:hover {
     border-color 0.2s ease,
     box-shadow 0.2s ease;
   width: 100%;
+  box-sizing: border-box;
 }
 
-#contact-form textarea {
+.form textarea {
   min-height: 100px;
   resize: vertical;
 }
 
-#contact-form input:focus,
-#contact-form textarea:focus {
+.form input:focus,
+.form textarea:focus {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.2);
 }
 
-#contact-form small {
+.form small {
   color: var(--color-text-light);
   font-size: 0.8rem;
 }
 
 /* ── Submit button ── */
-button[type="submit"] {
+.form button[type="submit"] {
   padding: 0.8rem 2rem;
   background-color: var(--color-btn);
   color: white;
@@ -286,11 +324,24 @@ button[type="submit"] {
   align-self: flex-start;
 }
 
-button[type="submit"]:hover {
+.form button[type="submit"]:hover {
   background-color: var(--color-btn-hover);
   transform: translateY(-1px);
 }
 
+.error {
+  color: #e53e3e;
+  font-size: 0.85rem;
+}
+
+.success-message {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-accent);
+  margin-bottom: 1rem;
+}
 /* ── Footer ── */
 footer {
   background-color: var(--color-footer-bg);
