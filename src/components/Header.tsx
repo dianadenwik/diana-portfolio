@@ -1,28 +1,20 @@
-function Header() {
-  
-  function handleThemeToggle() {
-    document.body.classList.toggle('dark-mode');
-  }
+import profileImage from "../assets/profile.jpg";
 
+function Header() {
   return (
-    <header>
-      <h1>Diana</h1>
-      <p>HackYourFuture Student</p>
+    <header className="py-16 text-center bg-linear-to-br from-blue-300 to-indigo-700 rounded-2xl mb-4 shadow-lg">
       <img
-        src="https://plus.unsplash.com/premium_photo-1664301969414-d8435c2b91bb?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE2fHx8ZW58MHx8fHx8"
-        width="400"
-        height="400"
+        src={profileImage}
         alt="Young woman works on a computer"
+        className="w-36 h-36 rounded-full mx-auto mb-6 object-cover shadow-lg ring-4 ring-white dark:ring-gray-700"
       />
-      {/* onClick викликає функцію handleThemeToggle */}
-      <button
-        id="theme-toggle"
-        type="button"
-        className="btn"
-        onClick={handleThemeToggle}
-      >
-        🌙 Dark Mode
-      </button>
+      <h1 className="text-5xl font-bold text-white mb-3">Diana Chukhrai</h1>
+      <p className="text-lg font-medium text-blue-200 mb-3">
+        Frontend Developer in Training
+      </p>
+      <p className="text-blue-100 max-w-sm mx-auto text-sm leading-relaxed">
+        HackYourFuture c55 · Paid Social Specialist · Based in Netherlands 🇳🇱
+      </p>
     </header>
   );
 }

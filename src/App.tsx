@@ -1,54 +1,25 @@
-import Header from "./components/Header.tsx";
-import About from "./components/About.tsx";
-import Projects from "./components/Projects.tsx";
-import Contact from "./components/Contact.tsx";
-import Footer from "./components/Footer.tsx";
-
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  techStack: string[];
-  url?: string;
-}
-
-const projects: Project[] = [
-  {
-    id: 1,
-    title: "Portfolio Page",
-    description:
-      "Personal portfolio built with HTML and CSS. Includes dark mode toggle and contact form.",
-    techStack: ["HTML", "CSS"],
-    url: "",
-  },
-  {
-    id: 2,
-    title: "HackYourFuture Cookbook",
-    description:
-      "Full-stack recipe web app built as a group project. I built the backend with SQLite, REST API endpoints, and an AI feature using GitHub Models.",
-    techStack: ["Node.js", "SQLite", "Express", "TypeScript"],
-    url: "",
-  },
-  {
-    id: 3,
-    title: "Team Page",
-    description:
-      "React practice project showing a team of people with cards, online status, and CSS styling.",
-    techStack: ["React", "TypeScript", "Vite"],
-    url: "",
-  },
-];
+import { Routes, Route } from 'react-router';
+import { Navigation } from './components/Navigation';
+import Footer from './components/Footer';
+import { HomePage } from './pages/HomePage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ContactPage } from './pages/ContactPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export default function App() {
   return (
-    <>
-      <Header />
-      <main>
-        <About />
-        <Projects projects={projects} />
-        <Contact />
+    <div className="min-h-screen bg-white dark:bg-gray-900 dark:text-white flex flex-col">
+
+      <Navigation />
+      <main className="max-w-4xl mx-auto px-4 py-8 w-full flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
