@@ -1,63 +1,42 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useForm } from "react-hook-form";
 
-interface FormData {
+interface ContactFormData {
   name: string;
   email: string;
   message: string;
 }
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
-
 function Contact() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    message: "",
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormData>({
+    defaultValues: {
+      name: "",
+      email: "",
+      message: "",
+    },
   });
-  const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
-  function validate(fields: FormData): FormErrors {
-    const newErrors: FormErrors = {};
-    if (!fields.name.trim()) newErrors.name = "Name is required.";
-    if (!fields.email.trim()) newErrors.email = "Email is required.";
-    else if (!fields.email.includes("@"))
-      newErrors.email = "Email must contain @.";
-    if (!fields.message.trim()) newErrors.message = "Message is required.";
-    else if (fields.message.trim().length < 10)
-      newErrors.message = "Message must be at least 10 characters.";
-    return newErrors;
-  }
+  async function onSubmit() {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
-  function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) {
-    const updated = { ...formData, [e.target.name]: e.target.value };
-    setFormData(updated);
-    if (errors[e.target.name as keyof FormErrors]) {
-      setErrors({ ...errors, [e.target.name]: undefined });
+      setSubmitted(true);
+      reset();
+      setTimeout(() => {
+        navigate("/");
+      }, 2000);
+    } catch {
+      setError("root", { message: "Something went wrong. Please try again." });
     }
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const validationErrors = validate(formData);
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-    setSubmitted(true);
-    setFormData({ name: "", email: "", message: "" });
-    setErrors({});
-    setTimeout(() => {
-      navigate("/");
-    }, 2000);
   }
 
   return (
@@ -72,7 +51,11 @@ function Contact() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-5"
+      >
         <div className="flex flex-col gap-1">
           <label
             htmlFor="name"
@@ -83,14 +66,25 @@ function Contact() {
           <input
             type="text"
             id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
             placeholder="Enter your name"
-            className="border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            aria-invalid={errors.name ? "true" : "false"}
+            className={`border rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-gray-800 dark:text-white ${
+              errors.name
+                ? "border-red-500"
+                : "border-gray-300 dark:border-gray-600"
+            }`}
+            {...register("name", {
+              required: "Name is required.",
+              minLength: {
+                value: 2,
+                message: "Name must be at least 2 characters.",
+              },
+            })}
           />
           {errors.name && (
-            <span className="text-red-500 text-xs">{errors.name}</span>
+            <p role="alert" className="text-red-500 text-xs mt-1">
+              {errors.name.message}
+            </p>
           )}
         </div>
 
@@ -104,14 +98,25 @@ function Contact() {
           <input
             type="email"
             id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
             placeholder="example@domain.com"
-            className="border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            aria-invalid={errors.email ? "true" : "false"}
+            className={`border rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-gray-800 dark:text-white ${
+              errors.email
+                ? "border-red-500"
+                : "border-gray-300 dark:border-gray-600"
+            }`}
+            {...register("email", {
+              required: "Email is required.",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address.",
+              },
+            })}
           />
           {errors.email && (
-            <span className="text-red-500 text-xs">{errors.email}</span>
+            <p role="alert" className="text-red-500 text-xs mt-1">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
@@ -124,15 +129,26 @@ function Contact() {
           </label>
           <textarea
             id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            placeholder="Enter your message (min. 10 characters)"
+            placeholder="Enter your message (min. 20 characters)"
             rows={5}
-            className="border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand resize-none"
+            aria-invalid={errors.message ? "true" : "false"}
+            className={`border rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-gray-800 dark:text-white resize-none ${
+              errors.message
+                ? "border-red-500"
+                : "border-gray-300 dark:border-gray-600"
+            }`}
+            {...register("message", {
+              required: "Message is required.",
+              minLength: {
+                value: 20,
+                message: "Message must be at least 20 characters.",
+              },
+            })}
           />
           {errors.message && (
-            <span className="text-red-500 text-xs">{errors.message}</span>
+            <p role="alert" className="text-red-500 text-xs mt-1">
+              {errors.message.message}
+            </p>
           )}
         </div>
 
@@ -140,10 +156,16 @@ function Contact() {
 
         <button
           type="submit"
-          className="bg-brand text-white px-6 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 w-full sm:w-auto"
+          disabled={isSubmitting}
+          className="bg-brand text-white px-6 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Send Message
+          {isSubmitting ? "Sending..." : "Send Message"}
         </button>
+        {errors.root && (
+          <p role="alert" className="text-red-500 text-sm mt-2">
+            {errors.root.message}
+          </p>
+        )}
       </form>
     </section>
   );
