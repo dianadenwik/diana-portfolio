@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 
@@ -15,7 +15,7 @@ function Contact() {
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ContactFormData>({
     defaultValues: {
       name: "",
@@ -24,19 +24,24 @@ function Contact() {
     },
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
-  async function onSubmit() {
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+  function onSubmit() {
+    startTransition(async () => {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      setSubmitted(true);
-      reset();
-      setTimeout(() => {
-        navigate("/");
-      }, 2000);
-    } catch {
-      setError("root", { message: "Something went wrong. Please try again." });
-    }
+        setSubmitted(true);
+        reset();
+        setTimeout(() => {
+          navigate("/");
+        }, 2000);
+      } catch {
+        setError("root", {
+          message: "Something went wrong. Please try again.",
+        });
+      }
+    });
   }
 
   return (
@@ -156,10 +161,10 @@ function Contact() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isPending}
           className="bg-brand text-white px-6 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSubmitting ? "Sending..." : "Send Message"}
+          {isPending ? "Sending..." : "Send Message"}
         </button>
         {errors.root && (
           <p role="alert" className="text-red-500 text-sm mt-2">
