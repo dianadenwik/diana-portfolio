@@ -1,4 +1,4 @@
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 
@@ -25,6 +25,11 @@ function Contact() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    nameRef.current?.focus();
+  }, []);
 
   function onSubmit() {
     startTransition(async () => {
@@ -43,6 +48,19 @@ function Contact() {
       }
     });
   }
+  const { ref: nameRegisterRef, ...nameRegisterRest } = register("name", {
+    required: "Name is required.",
+    minLength: {
+      value: 2,
+      message: "Name must be at least 2 characters.",
+    },
+  });
+
+  // Combine React Hook Form's ref with your own
+  const setNameRef = (el: HTMLInputElement | null) => {
+    nameRegisterRef(el); // React Hook Form needs this
+    (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+  };
 
   return (
     <section className="py-12 max-w-lg">
@@ -78,13 +96,8 @@ function Contact() {
                 ? "border-red-500"
                 : "border-gray-300 dark:border-gray-600"
             }`}
-            {...register("name", {
-              required: "Name is required.",
-              minLength: {
-                value: 2,
-                message: "Name must be at least 2 characters.",
-              },
-            })}
+            ref={setNameRef}
+            {...nameRegisterRest}
           />
           {errors.name && (
             <p role="alert" className="text-red-500 text-xs mt-1">
