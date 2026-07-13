@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 
@@ -15,7 +15,7 @@ function Contact() {
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ContactFormData>({
     defaultValues: {
       name: "",
@@ -24,20 +24,43 @@ function Contact() {
     },
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  async function onSubmit() {
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+  useEffect(() => {
+    nameRef.current?.focus();
+  }, []);
 
-      setSubmitted(true);
-      reset();
-      setTimeout(() => {
-        navigate("/");
-      }, 2000);
-    } catch {
-      setError("root", { message: "Something went wrong. Please try again." });
-    }
+  function onSubmit() {
+    startTransition(async () => {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        setSubmitted(true);
+        reset();
+        setTimeout(() => {
+          navigate("/");
+        }, 2000);
+      } catch {
+        setError("root", {
+          message: "Something went wrong. Please try again.",
+        });
+      }
+    });
   }
+  const { ref: nameRegisterRef, ...nameRegisterRest } = register("name", {
+    required: "Name is required.",
+    minLength: {
+      value: 2,
+      message: "Name must be at least 2 characters.",
+    },
+  });
+
+  // Combine React Hook Form's ref with your own
+  const setNameRef = (el: HTMLInputElement | null) => {
+    nameRegisterRef(el); // React Hook Form needs this
+    (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+  };
 
   return (
     <section className="py-12 max-w-lg">
@@ -73,13 +96,8 @@ function Contact() {
                 ? "border-red-500"
                 : "border-gray-300 dark:border-gray-600"
             }`}
-            {...register("name", {
-              required: "Name is required.",
-              minLength: {
-                value: 2,
-                message: "Name must be at least 2 characters.",
-              },
-            })}
+            ref={setNameRef}
+            {...nameRegisterRest}
           />
           {errors.name && (
             <p role="alert" className="text-red-500 text-xs mt-1">
@@ -156,10 +174,10 @@ function Contact() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isPending}
           className="bg-brand text-white px-6 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSubmitting ? "Sending..." : "Send Message"}
+          {isPending ? "Sending..." : "Send Message"}
         </button>
         {errors.root && (
           <p role="alert" className="text-red-500 text-sm mt-2">
